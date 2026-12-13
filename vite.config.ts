@@ -84,7 +84,7 @@ function codeGuardBuildObfuscator(): Plugin {
 
 export default defineConfig(() => {
   return {
-    base: '/',
+    base: '/My-First-Exp/',
     plugins: [
       react(),
       tailwindcss(),
