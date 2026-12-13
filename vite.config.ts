@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
+import { viteSingleFile } from 'vite-plugin-singlefile';
 import JavaScriptObfuscator from 'javascript-obfuscator';
 import { protectNonAsciiWithUtf8Helper } from './src/utils/utf8Guard.ts';
 
@@ -23,14 +24,6 @@ function isExcludedChunk(fileName: string, moduleIds: string[]): boolean {
   );
 }
 
-/**
- * Production self-protection plugin for CodeGuard.
- * Obfuscates ONLY CodeGuard's own compiled app UI chunk (after pure-ASCII UTF-8 guarding)
- * using RC4 string array encryption, splitStrings, numbersToExpressions, and Disable Console Output
- * while keeping selfDefending, controlFlowFlattening, renameGlobals, and renameProperties FALSE
- * so the React/Vite bundle mounts reliably on GitHub Pages, and strictly excluding Web Workers,
- * javascript-obfuscator, acorn, and node_modules vendor chunks.
- */
 function codeGuardBuildObfuscator(): Plugin {
   return {
     name: 'codeguard-build-obfuscator',
@@ -66,7 +59,6 @@ function codeGuardBuildObfuscator(): Plugin {
           numbersToExpressions: true,
           disableConsoleOutput: true,
           ignoreImports: true,
-          // Mandatory safety flags — remain false so React/Vite mount never breaks on GitHub Pages
           controlFlowFlattening: false,
           selfDefending: false,
           renameGlobals: false,
@@ -89,8 +81,10 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       codeGuardBuildObfuscator(),
+      viteSingleFile(),
     ],
     build: {
+      outDir: 'dist-single',
       rolldownOptions: {
         output: {
           codeSplitting: {
@@ -120,10 +114,7 @@ export default defineConfig(() => {
       },
     },
     server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };
