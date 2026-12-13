@@ -84,7 +84,6 @@ export default defineConfig(() => {
       viteSingleFile(),
     ],
     build: {
-      outDir: 'dist-single',
       rolldownOptions: {
         output: {
           codeSplitting: {
